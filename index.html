@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Play</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: Arial, sans-serif;
+}
+
+body{
+  background: linear-gradient(180deg,#ffe6ef,#fff);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.container{
+  text-align:center;
+  width:100%;
+  max-width:420px;
+}
+
+/* IMAGE UTAMA */
+.main-img{
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid #ff2e75;
+  margin-bottom:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+h1{
+  color:#ff2e75;
+  font-size:28px;
+  margin-bottom:8px;
+}
+
+.subtitle{
+  color:#555;
+  margin-bottom:20px;
+}
+
+/* GRID KARTU */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.card{
+  height:90px;
+  perspective:1000px;
+  cursor:pointer;
+}
+
+.inner{
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:0.5s;
+}
+
+.card.flip .inner{
+  transform:rotateY(180deg);
+}
+
+.front,.back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:12px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:26px;
+  backface-visibility:hidden;
+}
+
+.front{
+  background:#ff4f8b;
+  color:white;
+}
+
+.back{
+  background:white;
+  border:2px solid #ff2e75;
+  color:#ff2e75;
+  transform:rotateY(180deg);
+}
+
+.btn{
+  display:inline-block;
+  margin-top:10px;
+  padding:12px 20px;
+  background:#ff2e75;
+  color:white;
+  text-decoration:none;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.btn:hover{
+  background:#e02162;
+}
+
+/* BOX PESAN */
+.message{
+  display:none;
+  margin-top:20px;
+  padding:15px;
+  background:white;
+  border-radius:12px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.message img{
+  width:100%;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+
+.message p{
+  color:#ff2e75;
+  font-weight:bold;
+}
+
+.win{
+  margin-top:10px;
+  color:#ff2e75;
+  font-weight:bold;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <img src="fav.jpg" class="main-img">
+
+  <h1> Aku ada sedikit game buat kamu</h1>
+  <p class="subtitle">💖 Balik 2 kartu yang sama ✨</p>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="win" id="win">🎉 YEAYY MENANGG 🎉</div>
+
+  <button class="btn" id="supriseBtn" style="display:none;"> 🎁Buka Suprise </button>
+
+  <div class="message" id="msg">
+    <img src="love.jpg">
+    <p>💌 Selamat hari valentine cantikk,terima kasih ya udah bertahan sama aku selama ini, semoga kita bisa terus tetap bersama sama ya, ayo kita rayakan semuanya bersama sama, kini esok dan selamanya,aku sayang kamu, kuharap kamu tidak akan meninggalkan aku ya, i love you sayang ❤️</p>
+  </div>
+
+</div>
+
+<script>
+const emojis = ["❤️","🌸","❤️","🌸","💌","💌"];
+const cardsContainer = document.getElementById("cards");
+const supriseBtn = document.getElementById("supriseBtn");
+
+let first=null;
+let second=null;
+let lock=false;
+let matched=0;
+
+emojis.sort(()=>Math.random()-0.5);
+
+// bikin kartu otomatis
+emojis.forEach(emoji=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+    <div class="inner">
+      <div class="front">?</div>
+      <div class="back">${emoji}</div>
+    </div>
+  `;
+
+  card.dataset.emoji=emoji;
+  cardsContainer.appendChild(card);
+
+  card.onclick=()=>{
+    if(lock) return;
+    if(card===first) return;
+    if(card.classList.contains("done")) return;
+
+    card.classList.add("flip");
+
+    if(!first){
+      first=card;
+      return;
+    }
+
+    second=card;
+    lock=true;
+
+    if(first.dataset.emoji===second.dataset.emoji){
+      first.classList.add("done");
+      second.classList.add("done");
+      matched+=2;
+      reset();
+
+      if(matched===emojis.length){
+        win.style.display="block";
+        supriseBtn.style.display="inline-block";
+      }
+
+    }else{
+      setTimeout(()=>{
+        first.classList.remove("flip");
+        second.classList.remove("flip");
+        reset();
+      },800);
+    }
+  };
+});
+
+function reset(){
+  first=null;
+  second=null;
+  lock=false;
+}
+const win = document.getElementById("win");
+const msg = document.getElementById("msg");
+
+supriseBtn.addEventListener("click", () => {
+  msg.style.display = "block";
+});
+
+function showMessage(){
+  document.getElementById("msg").style.display="block";
+  const surpriseBtn = document.getElementById("surpriseBtn");
+const msg = document.getElementById("msg");
+
+// tombol surprise
+surpriseBtn.addEventListener("click", () => {
+  msg.style.display = "block";
+});
+
+}
+</script>
+
+</body>
+</html>
